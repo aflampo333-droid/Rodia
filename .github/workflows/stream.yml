@@ -1,9 +1,7 @@
-name: Live Stream 1080p
+name: 4K Stream with Logo
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '0 */5 * * *'
 
 jobs:
   stream:
@@ -20,18 +18,22 @@ jobs:
         run: |
           wget -O logo.png https://up6.cc/2026/06/178122590817961.png
 
-      - name: Run Stream 1080p
+      - name: Run 4K Stream with Logo
         run: |
           ffmpeg -re \
-            -user_agent "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36" \
+            -user_agent "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36" \
             -referer "https://ostora-tv.hima-sabry2015.workers.dev/" \
             -headers "Origin: https://ostora-tv.hima-sabry2015.workers.dev\r\n" \
             -i "https://worldcup.dzandz496.workers.dev/BNMAX4KHDR.m3u8" \
             -i logo.png \
-            -filter_complex "[0:v]scale=1920:1080,fps=30[bg];[1:v]scale=160:-1[logo];[bg][logo]overlay=W-w-30:H-h-30" \
+            -filter_complex "[0:v]scale=3840:2160,fps=24[bg];[1:v]scale=200:-1[logo];[bg][logo]overlay=W-w-50:H-h-50" \
             -c:v libx264 \
-            -preset veryfast \
-            -crf 20 \
+            -preset ultrafast \
+            -tune zerolatency \
+            -crf 28 \
+            -g 120 \
             -c:a aac -b:a 128k \
+            -maxrate 8000k \
+            -bufsize 16000k \
             -f flv \
             rtmp://vsu.okcdn.ru/input/14596556267087_15801691998799_k5vbtvvaju
