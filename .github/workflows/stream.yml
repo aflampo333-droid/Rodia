@@ -1,42 +1,37 @@
-name: Live Stream with Logo
+name: Live Stream 1080p
 
 on:
-  workflow_dispatch:    # تشغيل يدوي
+  workflow_dispatch:
   schedule:
-    - cron: '0 */5 * * *'   # كل 5 ساعات (عشان يشتغل تلقائي)
+    - cron: '0 */5 * * *'
 
 jobs:
   stream:
     runs-on: ubuntu-latest
-    timeout-minutes: 340    # 5 ساعات و 40 دقيقة
+    timeout-minutes: 340
 
     steps:
       - name: Install FFmpeg
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg
+          sudo apt-get install -y ffmpeg wget
 
       - name: Download Logo
         run: |
-          wget -O logo.png "https://up6.cc/2026/06/178122590817961.png"
+          wget -O logo.png https://up6.cc/2026/06/178122590817961.png
 
-      - name: Start Streaming
+      - name: Run Stream 1080p
         run: |
           ffmpeg -re \
-            -user_agent "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36" \
+            -user_agent "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36" \
             -referer "https://ostora-tv.hima-sabry2015.workers.dev/" \
             -headers "Origin: https://ostora-tv.hima-sabry2015.workers.dev\r\n" \
-            -itsoffset 30 \
             -i "https://worldcup.dzandz496.workers.dev/BNMAX4KHDR.m3u8" \
-            -i "logo.png" \
-            -filter_complex "[0:v]scale=854:480,fps=24[bg];[1:v]scale=100:-1[logo];[bg][logo]overlay=W-w-50:H-h-50" \
+            -i logo.png \
+            -filter_complex "[0:v]scale=1920:1080,fps=30[bg];[1:v]scale=160:-1[logo];[bg][logo]overlay=W-w-30:H-h-30" \
             -c:v libx264 \
-            -preset ultrafast \
-            -tune zerolatency \
-            -crf 28 \
-            -g 120 \
-            -c:a aac -b:a 64k -ar 44100 \
-            -maxrate 1000k \
-            -bufsize 2000k \
+            -preset veryfast \
+            -crf 20 \
+            -c:a aac -b:a 128k \
             -f flv \
-            "rtmp://vsu.okcdn.ru/input/14596556267087_15801691998799_k5vbtvvaju"
+            rtmp://vsu.okcdn.ru/input/14596556267087_15801691998799_k5vbtvvaju
