@@ -1,0 +1,24 @@
+name: Live Stream
+
+on:
+  workflow_dispatch:    # يسمح لك تشغيله يدوي
+
+jobs:
+  stream:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350    # يشتغل 5 ساعات و50 دقيقة
+
+    steps:
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Start Streaming
+        run: |
+          ffmpeg -re \
+            -user_agent "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36" \
+            -referer "https://ostora-tv.hima-sabry2015.workers.dev/" \
+            -headers "Origin: https://ostora-tv.hima-sabry2015.workers.dev\r\n" \
+            -i "https://worldcup.dzandz496.workers.dev/BNMAX4KHDR.m3u8" \
+            -c copy \
+            -f flv \
+            "rtmp://vsu.okcdn.ru/input/14596556267087_15801691998799_k5vbtvvaju"
